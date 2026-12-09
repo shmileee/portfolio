@@ -1,6 +1,6 @@
 ---
 title: Environments you can create and destroy with one command
-summary: "A complete environment became one Terraform stack, with GitOps bootstrap and optional network attachment. A custom provider verifies cleanup before allowing cluster and VPC destruction to continue."
+summary: "Creating an environment took weeks of work across networking, Kubernetes, identity, secrets, DNS, and delivery. It became one reviewed Terraform stack, and teardown verifies cleanup before the cluster and network are destroyed."
 role: "Designed the cell architecture with the platform team and wrote the provider that coordinates and verifies teardown."
 evidence: "One stack provisions a cell with more than 20 available platform add-ons; teardown records progress and reports surviving resources when verification fails."
 topics:
@@ -13,7 +13,7 @@ aliases:
   - ephemeral-environments
 featured: true
 spotlight: true
-spotlightProof: "One stack provisions a cell; a custom lifecycle provider checks controller-created cloud resources before cluster and network destruction can proceed."
+spotlightProof: "The business driver was expansion into new regions. The same unit could also support temporary test environments or dedicated customer environments where needed."
 ---
 
 ## Make the full environment lifecycle repeatable
