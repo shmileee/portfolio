@@ -8,4 +8,4 @@ For four years, I owned the platform foundation of an industrial IoT company. I 
 
 The work did not arrive as separate projects. Each layer unlocked the next. Reviewable changes made faster feedback safe. Automation turned maintenance into background work. Rebuilt foundations made self-service possible. And those foundations carried the newest chapter: secure AI tooling and customer-facing platforms.
 
-This is that four-year story in the order it happened. Each label opens the case study behind the step:
+Below is that four-year story in the order it happened, with a link under each step to the case study behind it.
