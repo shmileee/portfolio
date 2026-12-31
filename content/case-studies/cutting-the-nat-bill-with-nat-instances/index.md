@@ -1,8 +1,8 @@
 ---
 title: Cutting the NAT bill with NAT instances
-summary: "NAT instances became the default egress path with managed-gateway fallback. I contributed the deployment changes needed to run the failover function without a container build."
-role: "Adopted alterNAT, integrated it into the cell platform, and contributed Zip packaging and dependency removal upstream."
-evidence: "Two merged upstream pull requests; the production configuration uses the Zip deployment path and checks connectivity every minute."
+summary: "NAT instances handle outbound traffic by default, with managed gateways as a fallback. My upstream changes let us deploy the failover function without a container."
+role: "Adopted alterNAT, integrated it into the cell platform, and contributed upstream changes to support ZIP packages and remove a dependency."
+evidence: "The upstream project merged both pull requests. Our production configuration uses ZIP packages and checks connectivity every minute."
 topics:
   - cost
   - networking
@@ -18,19 +18,19 @@ spotlight: false
 
 ## Change the cost structure while retaining fallback
 
-Our outbound traffic passed through managed NAT gateways, whose processing charges grew with traffic volume. I adopted alterNAT to move the normal path onto EC2 NAT instances while retaining managed gateways as fallback.
+Our outbound traffic passed through managed NAT gateways, whose processing charges grew with traffic volume. I adopted alterNAT to route normal traffic through EC2 NAT instances while keeping the managed gateways as a fallback.
 
-This removes the managed gateway's per-gigabyte processing charge from traffic that stays on the instance path. EC2, standby gateways, and other applicable network charges remain part of the cost. The trade-off is operating NAT instances and their health checks in exchange for a different cost structure.
+This removes the managed gateway's per-gigabyte processing charge from traffic that stays on the instance path. EC2, standby gateways, and other applicable network charges remain part of the cost. In exchange for those savings, we now operate the NAT instances and monitor their health.
 
 ## Make the failure path part of the design
 
-alterNAT checks connectivity every minute. Failed checks or an instance termination trigger a route change to the managed gateway. A replacement instance restores the instance route during startup. Upstream can also restore a recovered instance based on its health, through a separate opt-in setting.
+alterNAT checks connectivity every minute. If a check fails or an instance terminates, traffic switches to the managed gateway. At startup, a replacement instance restores the route for normal traffic. The upstream project also offers a separate setting to switch back when a health check confirms that an instance has recovered.
 
 <figure class="concept-diagram" data-concept-diagram>
 <div class="diagram-exhibit" data-exhibit>
 <div class="diagram-exhibit-label">ALTERNAT · NORMAL ROUTE AND MANAGED FALLBACK</div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 692" role="img" aria-labelledby="alternat-routing-title alternat-routing-desc">
-<title id="alternat-routing-title">Alternat Routing</title>
+<title id="alternat-routing-title">alterNAT routing</title>
 <desc id="alternat-routing-desc">Simplified alterNAT routing for one availability zone. A private workload uses a default route through an EC2 NAT instance and its Elastic IP. If a connectivity check fails or the instance is replaced, Lambda changes the route to a standby managed NAT gateway with a different Elastic IP. Both paths reach the internet through the VPC internet gateway. A replacement instance restores the instance route when it boots.</desc>
 <defs>
 <marker id="alternat-routing-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="var(--color-accent)"/></marker>
@@ -75,20 +75,20 @@ alterNAT checks connectivity every minute. Failed checks or an instance terminat
 <text x="596" y="668" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="400" fill="var(--color-text-subtle)">and restores route</text>
 </svg>
 </div>
-<figcaption class="exhibit-caption"><span>EXHIBIT 01</span> — One zone shown; each configured zone has its own instance and standby gateway. The routes use separate Elastic IPs. Based on the <a href="https://github.com/chime/terraform-aws-alternat#architecture-overview">upstream architecture</a>.</figcaption>
+<figcaption class="exhibit-caption"><span>EXHIBIT 01</span> — The diagram shows one zone. Each configured zone has its own instance and standby gateway. The routes use separate Elastic IPs. Based on the <a href="https://github.com/chime/terraform-aws-alternat#architecture-overview">upstream architecture</a>.</figcaption>
 </figure>
 
-The check interval is a detection cadence, not a guarantee of recovery within one minute.
+Checks run once a minute, but recovery can take longer.
 
 I introduced the system in the main VPCs, then made it an option in the [cell platform](/case-studies/environments-you-can-create-and-destroy-with-one-command/). The configuration uses ARM instances. It also allocates separate Elastic IPs for the instance and fallback gateway, so both egress addresses are known and can be allowlisted ahead of a switch.
 
 ## Remove an unnecessary deployment dependency
 
-The version of alterNAT we adopted required a container image for its failover function. That added a build and registry dependency to infrastructure automation running through pull requests.
+The version of alterNAT we adopted required a container image for its failover function. That meant our pull request automation depended on both an image build and a registry.
 
 I contributed two changes upstream:
 
-- [Zip deployment support, PR #44](https://github.com/chime/terraform-aws-alternat/pull/44), allowing the function to use the standard Lambda runtime without an image registry.
+- [ZIP deployment support, PR #44](https://github.com/chime/terraform-aws-alternat/pull/44), allowing the function to use the standard Lambda runtime without an image registry.
 - [Dependency removal, PR #52](https://github.com/chime/terraform-aws-alternat/pull/52), replacing `requests` with the standard library and removing the Terraform-time dependency installation step. The function still uses `boto3`, supplied by the Lambda runtime.
 
 The cell configuration uses that deployment path:
@@ -102,4 +102,4 @@ create_nat_gateways = true
 
 ## What changed
 
-Normal traffic gained an instance-based egress path with automatic managed-gateway fallback. The integration fit the existing Terraform workflow, and the deployment changes shipped upstream, where they could be maintained and reused beyond our own installation.
+Outbound traffic now flows through NAT instances by default and switches to managed gateways automatically on failure. The integration fit the existing Terraform workflow, and the deployment changes shipped upstream, where they could be maintained and reused beyond our own installation.

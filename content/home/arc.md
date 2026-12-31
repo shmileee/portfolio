@@ -4,8 +4,8 @@ eyebrow: 01 — Four years at an industrial IoT company
 title: Each layer made the next one possible
 ---
 
-For four years, I owned the platform foundation of an industrial IoT company. I joined when infrastructure changes were still applied by hand. By the end, a few hundred engineers were shipping through systems built to make changes visible, reviewable, and reversible.
+When I started working with an industrial IoT company four years ago, engineers still applied infrastructure changes by hand. Today, a few hundred engineers deploy through the same platform. They can see what’s about to change, review it, and roll it back if something goes wrong.
 
-The work did not arrive as separate projects. Each layer unlocked the next. Reviewable changes made faster feedback safe. Automation turned maintenance into background work. Rebuilt foundations made self-service possible. And those foundations carried the newest chapter: secure AI tooling and customer-facing platforms.
+We started by moving changes into pull requests. That gave us a safe way to speed up feedback and automate routine maintenance. Once we rebuilt the network, teams could create their own environments.
 
-Below is that four-year story in the order it happened, with a link under each step to the case study behind it.
+Here’s how we got there, with a case study for each step.

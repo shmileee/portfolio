@@ -6,7 +6,7 @@ links:
   - study: customer-code-running-safely-self-service-cloud-functions
     label: cloud functions
   - study: safe-ai-tooling-for-every-developer
-    label: ai tooling
+    label: AI tooling
 ---
 
-And because all of that existed, the newest chapter was possible at all: **AI tooling for every developer, customer code running as self-service functions, and new platforms built in weeks instead of quarters**. The image build pipeline below went from nothing to production in under a month, because the pull request automation, releases, runners and hooks it depended on were already there.
+We could now give **every developer access to AI tools** and let **customers run their own code as cloud functions**. We could also build new platforms in weeks instead of quarters. Our image build pipeline went from an idea to production in under a month because we already had the pull request automation, release workflows, runners, and hooks it needed.

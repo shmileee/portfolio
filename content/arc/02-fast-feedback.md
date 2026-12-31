@@ -7,4 +7,4 @@ links:
     label: tool versions
 ---
 
-Then the **feedback loop got fast**: checks that run in milliseconds before you even commit, and fix your mistakes for you instead of just complaining.
+Next, I **shortened the feedback loop**. Checks now run in milliseconds and fix common mistakes before you commit.

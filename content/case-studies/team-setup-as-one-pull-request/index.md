@@ -2,7 +2,7 @@
 title: Team setup as one pull request
 summary: "Engineering teams provision their collaboration tools, on-call schedules, and alert routing through a reviewed pull request backed by one team definition."
 role: "Designed the team definition and built the Terraform and Terramate automation across the connected services."
-evidence: "About 30 team stacks used the workflow; engineers outside the platform team could provision team resources and alert destinations themselves."
+evidence: "About 30 team stacks used the workflow. Engineers outside the platform team could provision team resources and alert destinations themselves."
 topics:
   - devex
   - delivery
@@ -23,9 +23,9 @@ I built a self-service workflow around one directory and one JSON definition per
 
 ## One engineering team can own several GitHub teams
 
-The directory identifies the engineering team, and its configuration selects the integrations it needs. The GitHub teams are a list: one engineering team can have a default group and separate frontend and backend groups, each with its own membership and repository access.
+The directory identifies the engineering team, and its configuration selects the integrations it needs. The configuration lists the GitHub teams. One engineering team can have a default group and separate frontend and backend groups, each with its own membership and repository access.
 
-This fictional team uses all three GitHub groups, a shared Slack channel, a service-catalog entry, alert channels, and on-call schedules in two time zones:
+This fictional team uses all three GitHub groups, a shared Slack channel, a service-catalog entry, alert channels, and on-call schedules in two time zones.
 
 ```json title="teams/payments/team.json"
 {
@@ -73,7 +73,7 @@ This fictional team uses all three GitHub groups, a shared Slack channel, a serv
 <div class="diagram-exhibit-label">ONE TEAM DEFINITION · SEVERAL CONNECTED SERVICES</div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-labelledby="team-provisioning-title team-provisioning-desc">
 <title id="team-provisioning-title">Team Provisioning</title>
-<desc id="team-provisioning-desc">One Payments engineering team defines team.json. Terramate generates Terraform, which is planned and applied after approval. The definition provisions three GitHub teams: default, frontend and backend. It also provisions a Slack channel, a service-catalog entry, two on-call schedules in London and New York, and alert destinations selected by owner, environment and urgency.</desc>
+<desc id="team-provisioning-desc">The Payments engineering team defines its resources in team.json. Terramate generates the Terraform configuration. The team reviews the plan before the changes are applied. The definition provisions the default, frontend, and backend GitHub teams. It also provisions a Slack channel, a service-catalog entry, two on-call schedules covering London and New York, and alert destinations selected by owner, environment, and urgency.</desc>
 <defs>
 <marker id="team-provisioning-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="var(--color-accent)"/></marker>
 <marker id="team-provisioning-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="var(--color-text-subtle)"/></marker>
@@ -121,16 +121,16 @@ This fictional team uses all three GitHub groups, a shared Slack channel, a serv
 <figcaption class="exhibit-caption"><span>EXHIBIT 01</span> — The Payments example creates three GitHub teams and two on-call schedules. The engineering team remains the common owner across the connected services.</figcaption>
 </figure>
 
-A schema documents the accepted attributes. The generated Terraform is separated by integration, so the plan exposes what will change in GitHub, Slack, the service catalog, and the on-call system. Identity-provider synchronization can manage membership for the GitHub groups. The two schedule entries let the engineering team define coverage across time zones within the same team definition.
+A schema documents the accepted attributes. The generated Terraform is separated by integration, so the plan exposes what will change in GitHub, Slack, the service catalog, and the on-call system. Identity-provider synchronization can manage membership for the GitHub groups. The two schedule entries let the team specify coverage across time zones in one file.
 
 ## Include alert routing in the definition
 
 Provisioning channels alone would still leave a manual handoff. I connected team setup to alert routing so alerts for the team's services reach its own destinations once the configuration is applied.
 
-The routing contract uses a team owner label together with environment and urgency. Shared routing rules consume those labels, while the team module creates the schedules, escalation policies, and channels they resolve to. That means new teams do not need their own set of routing rules.
+The routing rules use labels for team ownership, environment, and urgency. The team module creates the schedules, escalation policies, and channels those shared rules refer to. That means new teams do not need their own set of routing rules.
 
 The [generator walkthrough](/blog/posts/generating-terraform-for-teams-from-one-json-file/) covers the configuration flow. As adoption grew, the FireHydrant provider's rate limiting and state behavior became a separate reliability problem, addressed in [Fixing and hosting a Terraform provider fork](/case-studies/fixing-and-hosting-a-terraform-provider-fork/).
 
 ## What changed
 
-About 30 team stacks adopted the model. Engineers outside the platform team could request their own setup through a pull request, with a visible plan and a versioned definition of the connected resources. Alert routing became part of that setup instead of a follow-up ticket.
+We used this model for about 30 team stacks. Engineers outside the platform team could request their own setup through a pull request, with a visible plan and a versioned definition of the connected resources. Alert routing became part of that setup instead of a follow-up ticket.

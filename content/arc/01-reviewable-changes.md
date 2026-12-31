@@ -5,4 +5,4 @@ links:
     label: infrastructure changes
 ---
 
-In my first weeks I started replacing changes applied by hand. I introduced Atlantis for cloud infrastructure and moved all of Kubernetes into Argo CD, until **every change became a reviewable pull request** that applies itself. That created the safety to move fast.
+In my first few weeks, I introduced Atlantis for cloud infrastructure and moved Kubernetes deployments into Argo CD. Soon we could **review every change in a pull request** and let the tools apply it automatically.

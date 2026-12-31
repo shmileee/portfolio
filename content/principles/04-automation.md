@@ -3,4 +3,4 @@ number: 4
 title: Automation over heroics.
 ---
 
-Large mechanical migrations run as scripted, repeatable campaigns. In the last year they have run as supervised AI-agent campaigns with safety rules built in. That turns fleet-wide changes from quarter-long projects into focused weeks.
+I script repetitive migrations so I can run them the same way every time. Over the past year, I’ve also supervised AI agents working within predefined safety rules. Changes across the fleet that once took a quarter now take weeks.

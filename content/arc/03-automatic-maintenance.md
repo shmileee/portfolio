@@ -2,11 +2,11 @@
 number: 3
 links:
   - study: turning-a-terraform-repository-into-a-product
-    label: terraform repository
+    label: Terraform repository
   - study: dependency-updates-from-quarterly-panic-to-background-noise
     label: dependency updates
   - study: patching-kubernetes-nodes-on-a-schedule
     label: node patching
 ---
 
-With commits standardized, **releases became automatic**; with releases automatic, **dependency updates became automatic**; with updates automatic, staying current stopped being a project and became a background process.
+Once we standardized commit messages, we could **automate releases**. Predictable releases let us **automate dependency updates**, too. Keeping everything up to date became routine.

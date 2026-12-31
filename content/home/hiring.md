@@ -2,6 +2,6 @@
 key: hiring
 ---
 
-I’m a **Senior Platform & Site Reliability Engineer** with 10 years in infrastructure, the last 4 owning the platform a few hundred engineers ship through.
+I’m a **Senior Platform & Site Reliability Engineer** with 10 years of experience in infrastructure. For the past four years, I’ve run the platform that hundreds of engineers use to deploy their services.
 
-My focus is AWS, Kubernetes, delivery, and reliability: making the right thing the easy thing so changes stay visible and reversible.
+I work with AWS and Kubernetes to make changes easy to review, deploy, and roll back.

@@ -7,4 +7,4 @@ links:
     label: environments
 ---
 
-On that foundation we could rebuild the hard things. First the **network**, from about 15 module copies into segments defined in one policy. Then **entire environments** that can be created and destroyed with one command.
+We rebuilt the **network** in two steps. I replaced about 15 copies of the same Terraform module with explicit resources. Later, we defined the network segments in a single Cloud WAN policy. Then we made it possible to create or destroy **entire environments** with one command.

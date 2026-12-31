@@ -1,8 +1,8 @@
 ---
 title: One build pipeline for every internal image
-summary: "I built a shared image pipeline and led the migration of 48 images in four days. Releases build for x86 and ARM, run tests, and verify published artifacts against their digests."
+summary: "I led the migration of 48 images in four days. My pipeline builds and tests x86 and ARM images, then verifies their digests after publication."
 role: "Designed and built the image factory, established its publishing contract, and created the migration playbook used by teammates."
-evidence: "48 images migrated in four days; 35 releases in the first 20 days; version conflicts, architecture mismatches, and publishing retries covered by tests."
+evidence: "We migrated 48 images in four days and shipped 35 releases in the first 20 days. Tests cover version conflicts, architecture mismatches, and publishing retries."
 topics:
   - security
   - cost
@@ -24,9 +24,9 @@ I built a shared image factory and led the migration of all 48 internal images i
 
 ## Use a manifest as the build contract
 
-Adding an image means adding a directory and a configuration file. The factory discovers the component, validates it, and plans the affected builds. Architectures build in parallel, and unrelated images do not need to rebuild for every change.
+Adding an image means adding a directory and a configuration file. The factory discovers the component, validates it, and plans the affected builds. Builds for different architectures run in parallel. The factory skips unrelated images.
 
-This example packages a patched third-party tool. Internal identifiers are anonymized; the manifest retains ownership, architecture targets, upstream tracking, release tags, and test stages:
+This example packages a patched third-party tool. I've anonymized the internal identifiers but kept the owner, target architectures, upstream version tracking, release tags, and test stages.
 
 ```yaml title="images/cloudwatch-exporter/image.yaml"
 apiVersion: images.example.io/v1alpha1
@@ -63,7 +63,7 @@ spec:
 
 The primary version identifies our image release, while `upstream.version` identifies the third-party version it packages. A change to our `Dockerfile` can require a new primary version even when the upstream version stays the same.
 
-Pull requests validate, build, and run the declared test stages without publishing. The release workflow publishes after merge. Renovate reads upstream versions from the manifest and proposes updates. Publishing changed content also requires a new primary version.
+For each pull request, the workflow validates the manifest, builds the image, and runs the declared tests without publishing. The release workflow publishes the image once the pull request is merged. Renovate reads upstream versions from the manifest and proposes updates. Publishing changed content also requires a new primary version.
 
 ## Treat publishing as a separate correctness problem
 
@@ -72,7 +72,7 @@ A successful build is not enough evidence that a registry now contains the inten
 <figure class="concept-diagram" data-concept-diagram>
 <div class="diagram-exhibit" data-exhibit>
   <div class="diagram-exhibit-label">EXHIBIT — IMAGE PROVENANCE · MANIFEST TO VERIFIED PUBLISH</div>
-  <svg aria-label="Container image pipeline from a declarative manifest through parallel architecture builds, tests, immutable publishing and digest verification" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" role="img">
+  <svg aria-label="Container image pipeline from a declarative manifest through parallel builds for each architecture, tests, immutable publishing, and digest verification" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" role="img">
   <defs>
     <marker id="imageArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0,0 L8,4 L0,8 z" fill="var(--color-text-muted)"/>
@@ -133,20 +133,20 @@ The failure policy distinguishes recoverable interruptions from conflicting cont
 | Condition | Publisher behavior |
 | --- | --- |
 | Version already points to the same digest | Continue without replacing it |
-| Version exists with a different digest | Stop; never overwrite the release |
+| Version exists with a different digest | Stop without overwriting the release |
 | Index assembly fails transiently | Retry publication using existing verified artifacts |
-| An alias update fails | Retry the alias step; retain the verified version |
+| An alias update fails | Retry the alias step and keep the verified version |
 | An architecture build fails | Require a new build run before release |
 
 
-Version tags are immutable. Convenience aliases such as `latest` can move, but only to the verified release. Digest artifacts also carry plan and run identity, allowing the publisher to reject artifacts that belong to a different build plan.
+Version tags are immutable. Convenience aliases such as `latest` can move, but only to the verified release. Digest artifacts also identify the build plan and run, so the publisher can reject artifacts from a different plan.
 
 ## Make migration repeatable for other engineers
 
-I documented the conversion from the old builds into a playbook. Teammates could migrate components independently, which made the four-day rollout possible. The factory entered production in under a month and produced 35 releases in its first 20 days.
+I wrote a playbook for migrating images from the old build processes. Teammates could migrate components independently, which made the four-day rollout possible. The factory entered production in under a month and produced 35 releases in its first 20 days.
 
-The implementation built on existing runners, dependency updates, review checks, and release automation. That foundation let this project concentrate on the image contract and publishing behavior.
+The implementation built on existing runners, dependency updates, review checks, and release automation. That foundation let us focus on the image contract and publishing behavior.
 
 ## What changed
 
-Images gained consistent ownership, versioning, tests, and a traceable release path. Upstream patching could flow through automated pull requests, and ARM builds made those images usable on ARM compute. The migration also removed the need to understand a shared build script before adding or maintaining one image.
+Images gained consistent ownership, versioning, tests, and a traceable release path. Automated pull requests could now bring in upstream patches, and the new builds let us run those images on ARM machines. The migration also removed the need to understand a shared build script before adding or maintaining one image.
